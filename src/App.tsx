@@ -1,16 +1,54 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
 function App() {
+  const [activeView, setActiveView] = useState<"map" | "camera">("map");
+
+  const handleViewSwitch = () => {
+    setActiveView((prev) => (prev === "map" ? "camera" : "map"));
+  };
+
   return (
     <div className="h-screen w-screen bg-[#f4f4f4] overflow-hidden">
       <div className="relative h-full w-full">
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="h-[90%] w-[90%] rounded-xl border-2 border-dashed border-slate-400 flex items-center justify-center text-slate-500 text-xl">
-            Main Viewport
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeView}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                {activeView === "map" ? "Map View" : "Camera View"}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
         {/* Mini Viewport */}
-        <div className="absolute bottom-18 left-34">
-          <div className="h-36 w-60 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-500">
-            Mini View
+        <div
+          className="absolute bottom-18 left-34 cursor-pointer group"
+          onClick={handleViewSwitch}
+        >
+          <div className="relative h-36 w-60 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-500 overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`mini-${activeView}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+              >
+                {activeView === "map" ? "Camera View" : "Map View"}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded bg-[#162338] px-3 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+              {activeView === "map"
+                ? "Click to enter camera view"
+                : "Click to enter map view"}
+            </div>
           </div>
         </div>
         {/* Zoom Control */}
