@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import warehouseVideo from "./assets/video/warehouse.mp4";
+import PointCloudViewer from "./features/map/PointCloudViewer/PointCloudViewer";
 
 function App() {
   const [activeView, setActiveView] = useState<"map" | "camera">("map");
@@ -24,16 +25,17 @@ function App() {
     <div className="h-screen w-screen bg-[#f4f4f4] overflow-hidden">
       <div className="relative h-full w-full">
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="h-[90%] w-[90%] rounded-xl border-2 border-dashed border-slate-400 flex items-center justify-center text-slate-500 text-xl">
+          <div className="h-[90%] w-[90%] rounded-xl border-2 border-dashed border-slate-400 overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeView}
+                className="h-full w-full"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {activeView === "map" ? "Map View" : CameraFeed}
+                {activeView === "map" ? <PointCloudViewer /> : CameraFeed}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -43,16 +45,17 @@ function App() {
           className="absolute bottom-18 left-34 cursor-pointer group"
           onClick={handleViewSwitch}
         >
-          <div className="relative h-36 w-60 rounded-xl border border-slate-300 bg-white flex items-center justify-center text-slate-500 overflow-hidden">
+          <div className="relative h-36 w-60 rounded-xl border border-slate-300 bg-white overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`mini-${activeView}`}
+                className="h-full w-full"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {activeView === "map" ? CameraFeed : "Map View"}
+                {activeView === "map" ? CameraFeed : <PointCloudViewer />}
               </motion.div>
             </AnimatePresence>
 
