@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import warehouseVideo from "./assets/video/warehouse.mp4";
 
 function App() {
   const [activeView, setActiveView] = useState<"map" | "camera">("map");
@@ -7,6 +8,17 @@ function App() {
   const handleViewSwitch = () => {
     setActiveView((prev) => (prev === "map" ? "camera" : "map"));
   };
+
+  const CameraFeed = (
+    <video
+      src={warehouseVideo}
+      autoPlay
+      muted
+      loop
+      playsInline
+      className="h-full w-full object-cover"
+    />
+  );
 
   return (
     <div className="h-screen w-screen bg-[#f4f4f4] overflow-hidden">
@@ -21,7 +33,7 @@ function App() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {activeView === "map" ? "Map View" : "Camera View"}
+                {activeView === "map" ? "Map View" : CameraFeed}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -40,9 +52,11 @@ function App() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {activeView === "map" ? "Camera View" : "Map View"}
+                {activeView === "map" ? CameraFeed : "Map View"}
               </motion.div>
             </AnimatePresence>
+
+            <div className="absolute inset-0 bg-black/25 opacity-0 transition-opacity group-hover:opacity-100" />
 
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded bg-[#162338] px-3 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
               {activeView === "map"
