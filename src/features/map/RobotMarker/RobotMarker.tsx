@@ -5,8 +5,8 @@ export default function RobotMarker() {
     <div
       className="
     absolute
-    left-[30%]
-    top-[70%]
+    left-[45%]
+    top-[55%]
     z-20
     pointer-events-none
     flex

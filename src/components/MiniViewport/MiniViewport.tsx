@@ -17,7 +17,7 @@ export default function MiniViewport({
       className="absolute bottom-18 left-34 cursor-pointer group"
       onClick={handleViewSwitch}
     >
-      <div className="relative h-36 w-60 rounded-xl border border-slate-300 bg-white overflow-hidden">
+      <div className="relative h-40 w-72 overflow-hidden rounded-xl border border-white/30 bg-white/10 backdrop-blur-sm shadow-xl">
         <AnimatePresence mode="wait">
           <motion.div
             key={`mini-${activeView}`}
@@ -27,13 +27,17 @@ export default function MiniViewport({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            {activeView === "map" ? CameraFeed : <PointCloudViewer />}
+            {activeView === "map" ? (
+              CameraFeed
+            ) : (
+              <PointCloudViewer mapScale={1} interactive={false} />
+            )}
           </motion.div>
         </AnimatePresence>
 
         <div className="absolute inset-0 bg-black/25 opacity-0 transition-opacity group-hover:opacity-100" />
 
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded bg-[#162338] px-3 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#162338] px-3 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
           {activeView === "map"
             ? "Click to enter camera view"
             : "Click to enter map view"}

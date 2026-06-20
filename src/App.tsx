@@ -21,9 +21,9 @@ function App() {
 
   const [robotStatus, setRobotStatus] = useState<
     "IDLE" | "RUNNING" | "STOPPED"
-  >("IDLE");
+  >("RUNNING");
 
-  const [goalMode, setGoalMode] = useState(false);
+  const [mapScale, setMapScale] = useState(1);
 
   const [goalPosition, setGoalPosition] = useState<{
     x: number;
@@ -48,20 +48,8 @@ function App() {
   return (
     <div className="h-screen w-screen bg-[#f4f4f4] overflow-hidden">
       <div className="relative h-full w-full">
-        <div
-          className="absolute inset-0 flex items-center justify-center"
-          onClick={() => {
-            if (goalMode) {
-              setGoalPosition({
-                x: 50,
-                y: 50,
-              });
-
-              setGoalMode(false);
-            }
-          }}
-        >
-          <div className="relative h-[90%] w-[90%] rounded-xl border-2 border-dashed border-slate-400 overflow-hidden">
+        <div className="absolute left-20 right-0 top-0 bottom-0">
+          <div className="relative h-full w-full overflow-hidden">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeView}
@@ -71,7 +59,11 @@ function App() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                {activeView === "map" ? <PointCloudViewer /> : CameraFeed}
+                {activeView === "map" ? (
+                  <PointCloudViewer mapScale={mapScale} />
+                ) : (
+                  CameraFeed
+                )}
               </motion.div>
             </AnimatePresence>
             {goalPosition && (
@@ -85,7 +77,7 @@ function App() {
         {/* Dashboard Components */}
 
         {goalPosition && (
-          <div className="absolute top-32 left-1/2 z-50 rounded bg-red-500 px-4 py-2 text-white">
+          <div className="absolute top-32 left-1/2 z-50 -translate-x-1/2 rounded bg-green-500 px-4 py-2 text-white shadow-lg">
             GOAL SET
           </div>
         )}
@@ -96,15 +88,39 @@ function App() {
           CameraFeed={CameraFeed}
         />
 
-        <ZoomControl />
-
+        <ZoomControl
+          zoomLevel={mapScale}
+          onZoomIn={() => setMapScale((prev) => Math.min(3, prev + 0.2))}
+          onZoomOut={() => setMapScale((prev) => Math.max(0.5, prev - 0.2))}
+        />
         <LeftNavigation />
 
-        <StatusBar />
+        <StatusBar
+          robotStatus={robotStatus}
+          onToggleStatus={() =>
+            setRobotStatus((prev) =>
+              prev === "RUNNING" ? "STOPPED" : "RUNNING"
+            )
+          }
+        />
 
-        <QuickGoalButton onClick={() => setGoalMode(true)} />
+        <QuickGoalButton
+          onClick={() => {
+            setGoalPosition({ x: 50, y: 50 });
+
+            setTimeout(() => {
+              setGoalPosition(null);
+            }, 2000);
+          }}
+        />
 
         <TopCenterStatusBar />
+
+        <div className="absolute top-18 left-1/2 -translate-x-1/2">
+          <div className="rounded-lg bg-[#162338] px-5 py-2 text-xs font-medium text-white shadow-lg">
+            {activeView === "map" ? "Map View" : "Camera View"}
+          </div>
+        </div>
 
         <div className="absolute top-4 right-10 flex flex-col gap-3 items-end">
           <ModeToggle mode={mode} setMode={setMode} />
@@ -114,27 +130,6 @@ function App() {
         <EmergencyStop onEmergencyStop={() => setRobotStatus("STOPPED")} />
 
         <JoystickControl />
-
-        {goalMode && (
-          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40">
-            <div className="rounded-xl bg-white p-6 shadow-xl">
-              <h2 className="mb-2 text-lg font-semibold">
-                Set Navigation Goal
-              </h2>
-
-              <p className="mb-4 text-sm text-slate-600">
-                Click anywhere on the map to place a goal.
-              </p>
-
-              <button
-                onClick={() => setGoalMode(false)}
-                className="rounded bg-slate-200 px-4 py-2"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
